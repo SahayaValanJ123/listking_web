@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ListKing | Smart Shopping List & Bill Maker</title>
+  <meta name="description" content="ListKing helps you build smart grocery, electronics, and paint lists, track purchases in real-time, and calculate bills on the go. No paper, no stress.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="container header-flex">
+      <div class="app-brand">
+        <svg class="brand-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M9 11l3 3L22 4"/>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+        <span>ListKing</span>
+      </div>
+      <div class="cloud-status" id="db-sync-status">
+        <span class="status-dot"></span>
+        <span class="status-text">Local Sync Active</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main View Container -->
+  <main class="main-content container">
+
+    <!-- View 1: Create List Wizard -->
+    <section class="app-view active" id="view-create-list">
+      
+      <!-- STEP 1: Build List Screen -->
+      <div class="step-container active" id="create-step-1">
+        <div class="wizard-header">
+          <div class="step-indicator">Step 1 of 3: Build List</div>
+          <div class="template-selector-group">
+            <label for="list-model-select">Template / Model</label>
+            <select id="list-model-select">
+              <option value="shopping" selected>Departmental Store (kg/g, ₹, Qty)</option>
+              <option value="electronics">Electronics (meters, inch, Qty)</option>
+              <option value="paints">Paints (litre, ₹, Qty)</option>
+              <option value="restaurant">Restaurant (Table, ₹, Qty)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="list-meta-card">
+          <label for="list-name-input">List Title / Name</label>
+          <input type="text" id="list-name-input" placeholder="e.g. Monthly Provisions, Living Room Lights..." value="My Shopping List">
+        </div>
+
+        <!-- Add Item Form Panel -->
+        <div class="add-item-card">
+          <h4>Add Item to List</h4>
+          
+          <div class="add-item-row-1">
+            <div class="input-group full-width">
+              <label for="item-name-input">Item Name</label>
+              <input type="text" id="item-name-input" placeholder="e.g. Ponni Rice, LED Bulb, Blue Paint...">
+            </div>
+          </div>
+
+          <div class="add-item-row-2">
+            <!-- Box 1 (Weight/Length/Volume/Table) -->
+            <div class="input-group">
+              <label for="item-box1-input" id="lbl-box1">Weight (kg/g)</label>
+              <input type="text" id="item-box1-input" placeholder="e.g. 2 kg, 500g">
+            </div>
+
+            <!-- Box 2 (Est. Price) -->
+            <div class="input-group">
+              <label for="item-box2-input" id="lbl-box2">Est. Price (₹)</label>
+              <input type="number" id="item-box2-input" placeholder="e.g. 150" min="0">
+            </div>
+
+            <!-- Box 3 (Qty) -->
+            <div class="input-group">
+              <label for="item-box3-input" id="lbl-box3">Quantity (Qty)</label>
+              <input type="number" id="item-box3-input" placeholder="e.g. 1" min="1" value="1">
+            </div>
+
+            <button class="add-item-btn" id="btn-add-item-to-list" aria-label="Add item to checklist">
+              <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.5" fill="none">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Draft List Display -->
+        <div class="draft-items-section">
+          <h3>Items Added</h3>
+          <div class="empty-draft-notice" id="draft-empty-state">
+            <p>No items added yet. Fill in the boxes above to compile your shopping checklist.</p>
+          </div>
+          <ul class="draft-items-list" id="draft-list-items">
+            <!-- Populated by script.js -->
+          </ul>
+        </div>
+
+        <!-- Sticky Buy Action Button -->
+        <div class="wizard-footer-action">
+          <button class="btn btn-primary btn-block" id="btn-proceed-to-buy" disabled>
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" style="margin-right: 8px;">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <path d="M16 10a4 4 0 0 1-8 0"/>
+            </svg>
+            Start Purchasing (Buy Mode)
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Active Purchase Mode Screen -->
+      <div class="step-container" id="create-step-2">
+        <div class="wizard-header">
+          <div class="step-indicator text-accent">Step 2 of 3: Purchasing Mode</div>
+          <button class="btn btn-secondary btn-sm" id="btn-abort-purchase">Cancel</button>
+        </div>
+
+        <div class="active-list-header-card">
+          <h2 id="active-list-title">Monthly Provisions</h2>
+          <span class="active-list-model-badge" id="active-list-model-badge">Departmental Store</span>
+        </div>
+
+        <div class="purchase-checklist-container">
+          <p class="checklist-hint">Tap items as you pick them up and enter the actual price paid.</p>
+          <ul class="purchase-checklist" id="purchase-list-items">
+            <!-- Populated by script.js -->
+          </ul>
+        </div>
+
+        <!-- Action Button -->
+        <div class="wizard-footer-action">
+          <button class="btn btn-accent btn-block" id="btn-create-bill">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" style="margin-right: 8px;">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <polyline points="10 9 9 9 8 9"/>
+            </svg>
+            Generate Final Bill (Create Bill)
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Receipt & Bill Output Screen -->
+      <div class="step-container" id="create-step-3">
+        <div class="wizard-header">
+          <div class="step-indicator text-success">Step 3 of 3: Final Receipt</div>
+        </div>
+
+        <div class="receipt-card">
+          <div class="receipt-header">
+            <svg class="receipt-badge-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+            <h3 id="receipt-list-title">My Bill</h3>
+            <span class="receipt-date" id="receipt-date-stamp">May 28, 2026</span>
+          </div>
+
+          <div class="receipt-table-wrapper">
+            <table class="receipt-table">
+              <thead>
+                <tr>
+                  <th>Item Description</th>
+                  <th class="text-right">Details</th>
+                  <th class="text-right">Price</th>
+                </tr>
+              </thead>
+              <tbody id="receipt-table-body">
+                <!-- Populated by script.js -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="receipt-total-divider"></div>
+
+          <div class="receipt-total-row">
+            <span>Total Expenditure</span>
+            <span id="receipt-total-price">₹0.00</span>
+          </div>
+        </div>
+
+        <div class="wizard-footer-action">
+          <button class="btn btn-success btn-block" id="btn-finish-receipt">
+            Bought & Return to Home
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- View 2: Saved Lists Feed -->
+    <section class="app-view" id="view-saved-lists">
+      <div class="view-header">
+        <h2>Saved Bills & Lists</h2>
+        <button class="btn btn-secondary btn-sm" id="btn-clear-history">Clear History</button>
+      </div>
+
+      <div class="saved-lists-container" id="saved-lists-feed">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- View 3: Explore Templates -->
+    <section class="app-view" id="view-explore-models">
+      <div class="view-header">
+        <h2>Explore Pre-Configured Templates</h2>
+        <p class="view-subtitle">Select a category model to load ready-made inputs and start listing.</p>
+      </div>
+
+      <div class="models-grid">
+        <!-- Card 1 -->
+        <div class="model-card" data-template="shopping">
+          <div class="model-badge green">Groceries</div>
+          <div class="model-icon">🛒</div>
+          <h3>Departmental Store</h3>
+          <p>Ideal for provisions, snacks, and daily rations. Tracks item weights (kg/g) and prices.</p>
+          <div class="model-fields-list">
+            <span>🔹 Weight (kg/g)</span>
+            <span>🔹 Est. Price (₹)</span>
+            <span>🔹 Quantity (Qty)</span>
+          </div>
+          <button class="btn btn-secondary btn-block use-model-trigger" data-template="shopping">Use Template</button>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="model-card" data-template="electronics">
+          <div class="model-badge blue">Gadgets</div>
+          <div class="model-icon">🔌</div>
+          <h3>Electronics & Hardware</h3>
+          <p>Great for wires, cables, lighting fixtures, and electrical items. Tracks lengths and sizes.</p>
+          <div class="model-fields-list">
+            <span>🔹 Length (meters)</span>
+            <span>🔹 Size (inch)</span>
+            <span>🔹 Quantity (Qty)</span>
+          </div>
+          <button class="btn btn-secondary btn-block use-model-trigger" data-template="electronics">Use Template</button>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="model-card" data-template="paints">
+          <div class="model-badge purple">Liquid</div>
+          <div class="model-icon">🎨</div>
+          <h3>Paints & Coatings</h3>
+          <p>Optimized for liquid volumes, paint buckets, rollers, primers, and chemicals. Tracks volumes.</p>
+          <div class="model-fields-list">
+            <span>🔹 Volume (litre)</span>
+            <span>🔹 Est. Price (₹)</span>
+            <span>🔹 Quantity (Qty)</span>
+          </div>
+          <button class="btn btn-secondary btn-block use-model-trigger" data-template="paints">Use Template</button>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="model-card" data-template="restaurant">
+          <div class="model-badge orange">Dine</div>
+          <div class="model-icon">🍽️</div>
+          <h3>Restaurant Booking</h3>
+          <p>Quick booking lists for team dinners, group menu choices, and seating layouts.</p>
+          <div class="model-fields-list">
+            <span>🔹 Table / Room</span>
+            <span>🔹 Est. Price (₹)</span>
+            <span>🔹 Quantity (Qty)</span>
+          </div>
+          <button class="btn btn-secondary btn-block use-model-trigger" data-template="restaurant">Use Template</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sticky Bottom Navigation Bar (Thumb Friendly) -->
+  <nav class="app-nav-bar" id="app-navigation">
+    <div class="container nav-flex">
+      <button class="nav-tab-btn active" data-view="view-create-list" id="nav-btn-create">
+        <svg class="nav-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        <span>Create List</span>
+      </button>
+
+      <button class="nav-tab-btn" data-view="view-saved-lists" id="nav-btn-saved">
+        <svg class="nav-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>Saved List</span>
+      </button>
+
+      <button class="nav-tab-btn" data-view="view-explore-models" id="nav-btn-explore">
+        <svg class="nav-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="16"/>
+          <line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+        <span>Explore Models</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Bill details lightbox modal -->
+  <div class="modal" id="bill-details-modal">
+    <div class="modal-overlay" id="modal-overlay-bg"></div>
+    <div class="modal-content">
+      <button class="modal-close" id="btn-close-modal">&times;</button>
+      <div class="modal-body" id="bill-modal-body">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
