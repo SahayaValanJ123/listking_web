@@ -439,14 +439,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- VIEW 2: SAVED LISTS & BILL HISTORY ---
   const saveHistoryLocal = () => {
-    localStorage.setItem('listking_history', JSON.stringify(savedListsHistory));
+    try {
+      localStorage.setItem('listking_history', JSON.stringify(savedListsHistory));
+    } catch (e) {
+      console.warn("localStorage setItem is disabled:", e);
+    }
   };
 
   const loadHistoryLocal = () => {
-    const saved = localStorage.getItem('listking_history');
-    if (saved) {
-      savedListsHistory = JSON.parse(saved);
-      renderHistoryFeed();
+    try {
+      const saved = localStorage.getItem('listking_history');
+      if (saved) {
+        savedListsHistory = JSON.parse(saved);
+        renderHistoryFeed();
+      }
+    } catch (e) {
+      console.warn("localStorage getItem is disabled:", e);
     }
   };
 
