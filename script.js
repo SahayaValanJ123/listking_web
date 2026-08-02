@@ -614,6 +614,194 @@ document.addEventListener('DOMContentLoaded', () => {
   if (modalOverlayBg) modalOverlayBg.addEventListener('click', closeModal);
 
 
+  // --- TOAST NOTIFICATIONS ---
+  const showToast = (message) => {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+    
+    // Clear any existing toasts to avoid stack clutter
+    container.innerHTML = '';
+    
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = message;
+    container.appendChild(toast);
+    
+    // Auto-remove toast after animation completes
+    setTimeout(() => {
+      toast.remove();
+    }, 3000);
+  };
+
+
+  // --- THEME MANAGEMENT (LIGHT/DARK) ---
+  const btnToggleTheme = document.getElementById('btn-toggle-theme');
+  
+  const toggleTheme = () => {
+    const isLight = document.documentElement.classList.toggle('light-theme');
+    try {
+      localStorage.setItem('listking_theme', isLight ? 'light' : 'dark');
+    } catch (e) {
+      console.warn("localStorage theme store failed:", e);
+    }
+    showToast(`Theme switched to ${isLight ? 'Light' : 'Dark'} Mode`);
+  };
+
+  if (btnToggleTheme) {
+    btnToggleTheme.addEventListener('click', toggleTheme);
+  }
+
+  // Initialize theme choice
+  const initTheme = () => {
+    try {
+      const storedTheme = localStorage.getItem('listking_theme');
+      if (storedTheme === 'light') {
+        document.documentElement.classList.add('light-theme');
+      } else if (storedTheme === 'dark') {
+        document.documentElement.classList.remove('light-theme');
+      } else {
+        // Fallback to system preference (default to light if user prefers it)
+        const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+        if (prefersLight) {
+          document.documentElement.classList.add('light-theme');
+        }
+      }
+    } catch (e) {
+      console.warn("Theme retrieval failed:", e);
+    }
+  };
+  initTheme();
+
+
+  // --- ACCOUNT & DATA DELETION ---
+  const btnDeleteAccount = document.getElementById('btn-delete-account');
+  
+  if (btnDeleteAccount) {
+    btnDeleteAccount.addEventListener('click', () => {
+      const firstConfirm = confirm("WARNING: Are you sure you want to delete your account and wipe all stored data? This will permanently erase all list and bill history from this device.");
+      if (firstConfirm) {
+        const finalConfirm = confirm("FINAL WARNING: This action CANNOT be undone. All your locally saved checklists and history will be cleared. Do you want to proceed?");
+        if (finalConfirm) {
+          // Clear local storage
+          try {
+            localStorage.removeItem('listking_history');
+            localStorage.removeItem('listking_theme');
+            document.documentElement.classList.remove('light-theme'); // Reset theme to default dark
+          } catch (e) {
+            console.warn("localStorage wipe failed:", e);
+          }
+
+          // Reset memory state variables
+          draftList = [];
+          activeList = {
+            name: 'My Shopping List',
+            model: 'shopping',
+            items: []
+          };
+          savedListsHistory = [];
+
+          // Re-render UI views
+          renderDraftList();
+          renderHistoryFeed();
+          listNameInput.value = 'My Shopping List';
+
+          showToast("Account deleted and all data successfully wiped.");
+
+          // Route to Step 1 and the main list creator view
+          switchStep(1);
+          switchView('view-create-list');
+        }
+      }
+    });
+  }
+
+
+  // --- PREMIUM UPGRADE TEASER ---
+  const btnTeaserUpgrade = document.getElementById('btn-teaser-upgrade');
+  if (btnTeaserUpgrade) {
+    btnTeaserUpgrade.addEventListener('click', () => {
+      showToast("Premium features (Cloud Sync, Ad-Free & PDF download) are coming soon!");
+    });
+  }
+
+
+  // --- LEGAL POLICY MODALS ---
+  const showPolicyModal = (type) => {
+    let title = '';
+    let contentHTML = '';
+
+    if (type === 'privacy') {
+      title = 'Privacy Policy';
+      contentHTML = `
+        <div style="max-height: 400px; overflow-y: auto; padding-right: 8px; font-size: 0.85rem; line-height: 1.6; color: var(--text-main);">
+          <p style="margin-bottom: 12px;"><strong>Effective Date: August 2, 2026</strong></p>
+          <p style="margin-bottom: 12px;">ListKing ("we", "our", or "us") provides a smart grocery shopping list and bill compilation utility. We value your privacy and believe in complete transparency. This Privacy Policy details our data collection practices and compliance policies for launching on the Google Play Store.</p>
+          
+          <h4 style="margin-top: 16px; margin-bottom: 8px; color: var(--primary);">1. Data Collection & Processing</h4>
+          <p style="margin-bottom: 12px;"><strong>Offline Operations:</strong> ListKing operates 100% locally on your device. We do not gather, record, or transmit any personally identifiable information (PII), contact lists, device details, locations, or purchase histories to external servers or databases.</p>
+          <p style="margin-bottom: 12px;"><strong>Local Storage:</strong> All your custom checklists, saved receipts, and settings configurations are processed locally inside your browser/device's sandbox storage (LocalStorage).</p>
+          
+          <h4 style="margin-top: 16px; margin-bottom: 8px; color: var(--primary);">2. Account Deletion & Data Removal</h4>
+          <p style="margin-bottom: 12px;">Google Play Store guidelines mandate that users have full control over their account data. Even though we store data only locally, we have built-in account deletion controls inside the app:</p>
+          <ul style="margin-left: 20px; margin-bottom: 12px; list-style-type: disc;">
+            <li>Navigate to the <strong>Settings</strong> tab inside the application.</li>
+            <li>Locate the <strong>Danger Zone</strong> section.</li>
+            <li>Click on the <strong>Delete Account & Data</strong> button.</li>
+            <li>This will erase all lists, preferences, and data blocks from your device's sandboxed storage.</li>
+          </ul>
+          
+          <h4 style="margin-top: 16px; margin-bottom: 8px; color: var(--primary);">3. Third-Party Ads & Services</h4>
+          <p style="margin-bottom: 12px;">To support the maintenance and basic usage of ListKing, we may display advertisement banners (such as Google AdMob) or track basic telemetry in the future. These service integrations may request anonymous device advertising identifiers in accordance with their respective compliance policies.</p>
+          
+          <h4 style="margin-top: 16px; margin-bottom: 8px; color: var(--primary);">4. Contact Support</h4>
+          <p style="margin-bottom: 12px;">If you have any questions, compliance concerns, or account queries, feel free to contact our support representative at:</p>
+          <p>📨 Email: <a href="mailto:support@listking.app" style="color: var(--primary); text-decoration: none;">support@listking.app</a></p>
+        </div>
+      `;
+    } else if (type === 'terms') {
+      title = 'Terms of Service';
+      contentHTML = `
+        <div style="max-height: 400px; overflow-y: auto; padding-right: 8px; font-size: 0.85rem; line-height: 1.6; color: var(--text-main);">
+          <p style="margin-bottom: 12px;"><strong>Effective Date: August 2, 2026</strong></p>
+          <p style="margin-bottom: 12px;">Welcome to ListKing! By using our website or downloading our application packaging (listking-android), you agree to be bound by the following Terms of Service.</p>
+          
+          <h4 style="margin-top: 16px; margin-bottom: 8px; color: var(--primary);">1. Terms of Usage</h4>
+          <p style="margin-bottom: 12px;">ListKing provides grocery listing, item unit configuration templates, and active cart purchasing modes for personal, non-commercial use. You agree not to exploit or abuse the utility structures.</p>
+          
+          <h4 style="margin-top: 16px; margin-bottom: 8px; color: var(--primary);">2. Pricing & Payments</h4>
+          <p style="margin-bottom: 12px;"><strong>Free Access:</strong> The basic core functions of list creation, template configuration, and local history viewing are absolutely free of charge.</p>
+          <p style="margin-bottom: 12px;"><strong>Premium Upgrades:</strong> We may introduce optional pro tiers or micro-transactions to remove ads, backup lists in the cloud, or download listings as PDFs in the future. Such purchases will be processed through official Google Play billing integrations.</p>
+          
+          <h4 style="margin-top: 16px; margin-bottom: 8px; color: var(--primary);">3. Disclaimer & Warranties</h4>
+          <p style="margin-bottom: 12px;">The service is provided "as is" and "as available". We provide no warranties regarding database preservation or storage backup stability. Cleared device memories or browser refreshes might erase data history, for which we bear no liability.</p>
+          
+          <h4 style="margin-top: 16px; margin-bottom: 8px; color: var(--primary);">4. Governing Law</h4>
+          <p style="margin-bottom: 12px;">These terms shall be governed by, construed, and enforced in accordance with local regulations, without respect to conflict of law principles.</p>
+          
+          <h4 style="margin-top: 16px; margin-bottom: 8px; color: var(--primary);">5. Changes to Terms</h4>
+          <p style="margin-bottom: 12px;">We reserve the right to modify these terms at any time. Your continued usage of ListKing constitutes acceptance of updated terms.</p>
+        </div>
+      `;
+    }
+
+    modalBody.innerHTML = `
+      <h3 style="font-family: var(--font-heading); font-size: 1.3rem; margin-bottom: 12px; border-bottom: 1px solid var(--border-light); padding-bottom: 8px;">${title}</h3>
+      ${contentHTML}
+    `;
+
+    detailsModal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  };
+
+  const policyTriggers = document.querySelectorAll('.policy-trigger');
+  policyTriggers.forEach(trigger => {
+    trigger.addEventListener('click', () => {
+      const type = trigger.getAttribute('data-policy');
+      showPolicyModal(type);
+    });
+  });
+
+
   // --- INIT BOOT ---
   updateFormFieldsForModel('shopping');
   loadHistoryLocal();
