@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
   <title>ListKing | Smart Shopping List & Bill Maker</title>
   <meta name="description" content="ListKing helps you build smart grocery, electronics, and paint lists, track purchases in real-time, and calculate bills on the go. No paper, no stress.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -41,7 +41,18 @@
       <!-- STEP 1: Build List Screen -->
       <div class="step-container active" id="create-step-1">
         <div class="wizard-header">
-          <div class="step-indicator">Step 1 of 3: Build List</div>
+          <div class="wizard-step-row">
+            <div class="step-indicator">Step 1 of 3: Build List</div>
+            <button type="button" class="header-drafts-btn" id="btn-header-drafts">
+              <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.3" fill="none">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                <polyline points="17 21 17 13 7 13 7 21"/>
+                <polyline points="7 3 7 8 15 8"/>
+              </svg>
+              <span>Drafts</span>
+              <span class="header-drafts-count" id="header-drafts-count">0</span>
+            </button>
+          </div>
           <div class="template-selector-group">
             <label for="list-model-select">Template / Model</label>
             <select id="list-model-select">
@@ -58,38 +69,66 @@
           <input type="text" id="list-name-input" placeholder="e.g. Monthly Provisions, Living Room Lights..." value="My Shopping List">
         </div>
 
-        <!-- Add Item Form Panel -->
-        <div class="add-item-card">
-          <h4>Add Item to List</h4>
+        <!-- Items Added Card (Placed ON TOP above Add Item form) -->
+        <div class="draft-items-section" id="draft-items-section">
+          <div class="draft-section-header">
+            <div class="draft-title-group">
+              <h3>Items Added</h3>
+              <span class="draft-count-badge" id="draft-count-badge">0</span>
+            </div>
+            <span class="draft-subtotal-badge" id="draft-subtotal-badge">Est. ₹0.00</span>
+          </div>
+          <div class="empty-draft-notice" id="draft-empty-state">
+            <p>0 items added yet</p>
+          </div>
+          <ul class="draft-items-list" id="draft-list-items">
+            <!-- Populated by script.js -->
+          </ul>
+        </div>
+
+        <!-- Add Item Form Panel (Docks above keyboard on focus) -->
+        <div class="add-item-card" id="add-item-card">
+          <div class="add-item-header">
+            <h4>Add Item to List</h4>
+            <button type="button" class="btn-done-typing" id="btn-close-quick-entry">Done</button>
+          </div>
           
           <div class="add-item-row-1">
             <div class="input-group full-width">
               <label for="item-name-input">Item Name</label>
-              <input type="text" id="item-name-input" placeholder="e.g. Ponni Rice, LED Bulb, Blue Paint...">
+              <input type="text" id="item-name-input" placeholder="e.g. Ponni Rice, LED Bulb, Blue Paint..." enterkeyhint="next">
             </div>
           </div>
 
           <div class="add-item-row-2">
             <!-- Box 1 (Weight/Length/Volume/Table) -->
-            <div class="input-group">
+            <div class="input-group box1-group">
               <label for="item-box1-input" id="lbl-box1">Weight (kg/g)</label>
-              <input type="text" id="item-box1-input" placeholder="e.g. 2 kg, 500g">
+              <div class="box1-controls">
+                <input type="text" id="item-box1-input" placeholder="e.g. 2, 500" inputmode="decimal">
+                <div class="unit-toggle" id="unit-toggle-wrapper">
+                  <input type="radio" id="unit-kg" name="weight-unit" value="kg" checked>
+                  <label for="unit-kg">kg</label>
+                  <input type="radio" id="unit-g" name="weight-unit" value="g">
+                  <label for="unit-g">g</label>
+                </div>
+              </div>
             </div>
 
             <!-- Box 2 (Est. Price) -->
-            <div class="input-group">
+            <div class="input-group box2-group">
               <label for="item-box2-input" id="lbl-box2">Est. Price (₹)</label>
-              <input type="number" id="item-box2-input" placeholder="e.g. 150" min="0">
+              <input type="number" id="item-box2-input" placeholder="e.g. 150" min="0" inputmode="decimal">
             </div>
 
             <!-- Box 3 (Qty) -->
-            <div class="input-group">
+            <div class="input-group box3-group">
               <label for="item-box3-input" id="lbl-box3">Quantity (Qty)</label>
-              <input type="number" id="item-box3-input" placeholder="e.g. 1" min="1" value="1">
+              <input type="number" id="item-box3-input" placeholder="1" min="1" value="1" inputmode="numeric">
             </div>
 
-            <button class="add-item-btn" id="btn-add-item-to-list" aria-label="Add item to checklist">
-              <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.5" fill="none">
+            <button type="button" class="add-item-btn" id="btn-add-item-to-list" aria-label="Add item to checklist">
+              <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.7" fill="none">
                 <line x1="12" y1="5" x2="12" y2="19"/>
                 <line x1="5" y1="12" x2="19" y2="12"/>
               </svg>
@@ -97,27 +136,24 @@
           </div>
         </div>
 
-        <!-- Draft List Display -->
-        <div class="draft-items-section">
-          <h3>Items Added</h3>
-          <div class="empty-draft-notice" id="draft-empty-state">
-            <p>No items added yet. Fill in the boxes above to compile your shopping checklist.</p>
-          </div>
-          <ul class="draft-items-list" id="draft-list-items">
-            <!-- Populated by script.js -->
-          </ul>
-        </div>
-
-        <!-- Sticky Buy Action Button -->
+        <!-- Sticky Dual Action Footer: Save as Draft + Start Purchasing -->
         <div class="wizard-footer-action">
-          <button class="btn btn-primary btn-block" id="btn-proceed-to-buy" disabled>
-            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" style="margin-right: 8px;">
-              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
-              <line x1="3" y1="6" x2="21" y2="6"/>
-              <path d="M16 10a4 4 0 0 1-8 0"/>
-            </svg>
-            Start Purchasing (Buy Mode)
-          </button>
+          <div class="wizard-footer-dual">
+            <button type="button" class="btn btn-outline-draft" id="btn-save-draft">
+              <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+              </svg>
+              <span>Save as Draft</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-proceed-to-buy" disabled>
+              <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <path d="M16 10a4 4 0 0 1-8 0"/>
+              </svg>
+              <span>Start Purchasing (Buy Mode)</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -125,7 +161,7 @@
       <div class="step-container" id="create-step-2">
         <div class="wizard-header">
           <div class="step-indicator text-accent">Step 2 of 3: Purchasing Mode</div>
-          <button class="btn btn-secondary btn-sm" id="btn-abort-purchase">Cancel</button>
+          <button class="btn btn-secondary btn-sm" id="btn-abort-purchase">← Edit Items</button>
         </div>
 
         <div class="active-list-header-card">
@@ -161,7 +197,7 @@
           <div class="step-indicator text-success">Step 3 of 3: Final Receipt</div>
         </div>
 
-        <div class="receipt-card">
+        <div class="receipt-card" id="step3-receipt-card">
           <div class="receipt-header">
             <svg class="receipt-badge-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -194,16 +230,51 @@
           </div>
         </div>
 
-        <div class="wizard-footer-action">
-          <button class="btn btn-success btn-block" id="btn-finish-receipt">
-            Bought & Return to Home
-          </button>
+        <!-- Step 3 Stacked Actions: Free Download Receipt + Bought & Return to Home -->
+        <div class="wizard-footer-action wizard-footer-stacked">
+          <div class="footer-stack-inner">
+            <button type="button" class="btn-download-receipt is-free" id="btn-download-receipt-step3">
+              <div class="download-btn-left">
+                <span class="download-icon-wrap" id="step3-download-icon">
+                  <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.3" fill="none">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                  </svg>
+                </span>
+                <div class="download-btn-text">
+                  <span class="download-btn-title">Download Receipt (PDF / TXT)</span>
+                  <span class="download-btn-sub" id="step3-download-sub">Save or share as PDF or Text (.txt)</span>
+                </div>
+              </div>
+              <span class="download-format-pill">PDF • TXT</span>
+            </button>
+
+            <button class="btn btn-success btn-block" id="btn-finish-receipt">
+              Bought & Return to Home
+            </button>
+          </div>
         </div>
       </div>
 
     </section>
 
-    <!-- View 2: Saved Lists Feed -->
+    <!-- View 2: Dedicated Drafts Screen -->
+    <section class="app-view" id="view-drafts">
+      <div class="view-header">
+        <div>
+          <h2>Saved Drafts</h2>
+          <p class="view-subtitle">Pick up where you left off or edit items before shopping.</p>
+        </div>
+        <span class="drafts-count-pill" id="drafts-view-count">0 drafts</span>
+      </div>
+
+      <div class="saved-lists-container" id="drafts-list-feed">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- View 3: Saved Lists Feed -->
     <section class="app-view" id="view-saved-lists">
       <div class="view-header">
         <h2>Saved Bills & Lists</h2>
@@ -215,11 +286,13 @@
       </div>
     </section>
 
-    <!-- View 3: Explore Templates -->
+    <!-- View 4: Explore Templates -->
     <section class="app-view" id="view-explore-models">
       <div class="view-header">
-        <h2>Explore Pre-Configured Templates</h2>
-        <p class="view-subtitle">Select a category model to load ready-made inputs and start listing.</p>
+        <div>
+          <h2>Explore Pre-Configured Templates</h2>
+          <p class="view-subtitle">Select a category model to load ready-made inputs and start listing.</p>
+        </div>
       </div>
 
       <div class="models-grid">
@@ -281,7 +354,7 @@
       </div>
     </section>
 
-    <!-- View 4: Settings & Legal -->
+    <!-- View 5: Settings & Legal -->
     <section class="app-view" id="view-settings">
       <div class="view-header">
         <h2>Settings & Policies</h2>
@@ -300,32 +373,23 @@
         </div>
       </div>
 
-      <!-- Cloud Sync & Account Management Card -->
+      <!-- Account Management & Danger Zone Card -->
       <div class="settings-card">
         <div class="settings-info" style="margin-bottom: 4px;">
           <h3>Account Details</h3>
-          <p class="settings-desc">Your lists and bills are currently saved locally on this device.</p>
+          <p class="settings-desc">Your lists, drafts, and bills are saved locally on this device.</p>
         </div>
         
         <div style="display: flex; gap: 8px; flex-direction: column;">
-          <div class="account-status-badge">Local Guest Account</div>
-        </div>
-        
-        <div class="upgrade-teaser">
-          <div class="teaser-header">
-            <span class="badge-premium">PRO</span>
-            <h4>Go Cloud Sync & Ad-Free</h4>
-          </div>
-          <p>Save progress in the cloud, download lists as PDF, and remove all ads for a small lifetime fee. Basic features remain absolutely free!</p>
-          <button class="btn btn-accent btn-block btn-sm" id="btn-teaser-upgrade">Upgrade to Pro (Coming Soon)</button>
+          <div class="account-status-badge" id="account-status-badge">Local Guest Account</div>
         </div>
 
         <!-- Delete Account / Clear Data Actions -->
         <div class="danger-zone">
           <h4>Danger Zone</h4>
-          <p>Permanently delete your account and remove all list and bill history from this device. This action cannot be undone.</p>
-          <button class="btn btn-danger btn-block btn-sm" id="btn-delete-account">
-            Delete Account & Data
+          <p>Permanently delete your account and remove all list, draft, and bill history from this device. This action cannot be undone.</p>
+          <button type="button" class="btn btn-danger btn-block btn-sm" id="btn-delete-account">
+            Delete Account &amp; Data
           </button>
         </div>
       </div>
@@ -333,7 +397,7 @@
       <!-- Legal Policies Card -->
       <div class="settings-card">
         <div class="settings-info">
-          <h3>Legal & Policies</h3>
+          <h3>Legal &amp; Policies</h3>
           <p class="settings-desc">Review privacy practices and terms of service required for Google Play Store launch.</p>
         </div>
         
@@ -354,6 +418,19 @@
           <path d="M12 5v14M5 12h14"/>
         </svg>
         <span>Create List</span>
+      </button>
+
+      <button class="nav-tab-btn" data-view="view-drafts" id="nav-btn-drafts">
+        <div class="nav-icon-wrap">
+          <svg class="nav-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+          <span class="nav-badge" id="nav-drafts-badge" style="display: none;">0</span>
+        </div>
+        <span>Drafts</span>
       </button>
 
       <button class="nav-tab-btn" data-view="view-saved-lists" id="nav-btn-saved">
@@ -393,6 +470,50 @@
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <!-- Export Format Chooser Bottom Sheet -->
+  <div class="bottom-sheet" id="export-format-sheet" aria-hidden="true">
+    <div class="bottom-sheet-overlay" id="export-sheet-overlay"></div>
+    <div class="bottom-sheet-panel">
+      <div class="sheet-drag-handle"></div>
+      <div class="export-sheet-header">
+        <h3>Download Receipt</h3>
+        <p>Choose your preferred export format</p>
+      </div>
+      <div class="export-format-options">
+        <button type="button" class="export-option-card" id="btn-export-pdf">
+          <div class="export-option-icon pdf">PDF</div>
+          <div class="export-option-info">
+            <strong>Download as PDF</strong>
+            <span>Receipt-styled document with itemized table &amp; totals</span>
+          </div>
+          <span class="export-arrow">→</span>
+        </button>
+        <button type="button" class="export-option-card" id="btn-export-txt">
+          <div class="export-option-icon txt">TXT</div>
+          <div class="export-option-info">
+            <strong>Download as Text (.txt)</strong>
+            <span>Aligned plain-text receipt ready to save or share</span>
+          </div>
+          <span class="export-arrow">→</span>
+        </button>
+      </div>
+      <button type="button" class="btn btn-secondary btn-block btn-sm" id="btn-close-export-sheet" style="margin-top: 12px;">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Destructive Confirmation Dialog Modal -->
+  <div class="modal" id="confirm-dialog-modal" aria-hidden="true">
+    <div class="modal-overlay" id="confirm-modal-overlay"></div>
+    <div class="modal-content confirm-dialog-content">
+      <h3 id="confirm-dialog-title">Confirm Action</h3>
+      <p id="confirm-dialog-message">Are you sure?</p>
+      <div class="confirm-dialog-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-confirm-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger btn-sm" id="btn-confirm-ok">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js?v=5"></script>
 </body>
 </html>
